@@ -1,0 +1,7 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/media/honey-pour.mp4"
+  to = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261207_063151_ca6033b8-8ca9-453f-af87-b8cfc22aab3a.mp4"
+  status = 200

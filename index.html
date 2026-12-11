@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2e8d8">
+  <meta name="description" content="Explore three varieties of pure, raw Meli honey.">
+  <title>Meli — Raw Honey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Poppins:wght@400;500;600&display=swap" onload="this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Poppins:wght@400;500;600&display=swap"></noscript>
+  <style>
+    :root {
+      font-size: min(1vw, 1.778vh);
+      --cream: #f2e8d8;
+      --ink: #3b2412;
+      --muted: #6b5646;
+      --brown: #5a3214;
+      --paper: #fbf2e2;
+      --accent: #e89a1c;
+      --media-x: 27.5vw;
+      --media-y: 50%;
+      --media-width: min(100vw, 199.111dvh);
+      color: var(--ink);
+      background: var(--cream);
+      font-family: Poppins, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--brown);
+      outline-offset: 5px;
+    }
+
+    .hero { min-height: 100vh; min-height: 100dvh; position: relative; isolation: isolate; }
+    .media { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    #pour-canvas { display: block; width: 100%; height: 100%; }
+    #pour-canvas[hidden] { display: none; }
+    #pour-video {
+      position: absolute;
+      left: var(--media-x);
+      top: var(--media-y);
+      width: var(--media-width);
+      transform: translate(-50%, -50%);
+      visibility: hidden;
+    }
+    .video-fallback #pour-video { visibility: visible; }
+
+    .header {
+      min-height: 8rem;
+      padding: 0 5.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .logo, h1 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; }
+    .logo { font-size: 4.1rem; line-height: 1; letter-spacing: -.055em; }
+    .header-right, .nav, .tools { display: flex; align-items: center; }
+    .header-right { gap: 3.4rem; }
+    .nav { gap: 3.5rem; font-size: 1.22rem; }
+    .nav a { position: relative; padding: .35em 0; }
+    .nav a::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 .1em;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .22s ease;
+    }
+    .nav a:is(:hover, [aria-current])::after { transform: scaleX(1); }
+    .tools { gap: 1.65rem; }
+    .icon-button {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: max(2.4rem, 32px);
+      height: max(2.4rem, 32px);
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .icon { display: block; position: relative; width: 1.9rem; height: 1.9rem; }
+    .icon::before, .icon::after { content: ""; position: absolute; }
+    .search-icon::before { inset: 6% 25% 25% 6%; border: 1.5px solid; border-radius: 50%; }
+    .search-icon::after {
+      width: 39%;
+      height: 1.5px;
+      right: 2%;
+      bottom: 18%;
+      background: currentColor;
+      transform: rotate(46deg);
+    }
+    .bag-icon::before { inset: 29% 10% 4%; border: 1.5px solid; border-radius: 3px; }
+    .bag-icon::after { inset: 5% 34% 48%; border: 1.5px solid; border-bottom: 0; border-radius: 8px 8px 0 0; }
+    .menu-toggle { display: none; }
+    .menu-icon::before, .menu-icon::after { left: 8%; right: 8%; height: 1.5px; background: currentColor; }
+    .menu-icon::before { top: 32%; }
+    .menu-icon::after { bottom: 32%; }
+    .menu-toggle[aria-expanded="true"] .menu-icon::before { top: 50%; transform: rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] .menu-icon::after { top: 50%; transform: rotate(-45deg); }
+    .bag-count {
+      position: absolute;
+      top: -.25em;
+      right: -.55em;
+      min-width: 1.5em;
+      padding: .15em .25em;
+      border-radius: 99px;
+      background: var(--brown);
+      color: var(--paper);
+      font-size: max(.7rem, 10px);
+      line-height: 1.2;
+    }
+    .footer {
+      position: absolute;
+      inset: auto 5.2rem 2.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 1.8rem;
+    }
+    .copy { position: absolute; left: 57.8%; top: 46%; width: 30rem; transform: translateY(-50%); }
+    .copy p, h1 { margin: 0; }
+    .clip { display: block; overflow: hidden; }
+    .eyebrow, .subtitle { text-transform: uppercase; }
+    .eyebrow { font-size: 1.36rem; font-weight: 500; letter-spacing: .17em; }
+    .title-clip { margin: .6rem -.12em 1rem 0; padding: 0 .12em .13em 0; }
+    h1 { font-size: 9.4rem; line-height: .9; letter-spacing: -.025em; animation: title-in 1.1s both cubic-bezier(.22,.74,.25,1); }
+    @keyframes title-in { from { transform: translateY(120%); } }
+    .subtitle { font-size: 1.5rem; font-weight: 600; letter-spacing: .2em; }
+    .copy .description { margin-top: .8rem; color: var(--muted); font-size: 1.24rem; line-height: 1.52; }
+    .description .clip { min-height: 4.56em; }
+    .swap { display: block; }
+    .shop-button {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 1.05rem 2.7rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--brown);
+      color: var(--paper);
+      font-size: 1.36rem;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .shop-button:hover { transform: translateY(-.15rem); box-shadow: 0 .5rem 1.1rem #5a321440; }
+
+    .pagination { display: flex; gap: 1rem; }
+    .dash {
+      position: relative;
+      display: grid;
+      align-items: center;
+      width: 4.2rem;
+      height: max(1.8rem, 24px);
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .dash::before {
+      content: "";
+      height: .22rem;
+      border-radius: 1rem;
+      background: var(--ink);
+      opacity: .22;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .dash[aria-pressed="true"]::before { opacity: 1; }
+    .dash:is(:hover, :focus-visible)::before { transform: scaleY(1.8); opacity: 1; }
+    .dash::after {
+      content: attr(aria-label);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      color: var(--ink);
+      font-size: max(.78rem, 11px);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, .25rem);
+      transition: opacity .2s ease, transform .2s ease;
+      pointer-events: none;
+    }
+    .dash:is(:hover, :focus-visible)::after { opacity: 1; transform: translate(-50%, 0); }
+    .chat {
+      position: absolute;
+      right: 0;
+      bottom: .2rem;
+      display: grid;
+      place-items: center;
+      width: 5.2rem;
+      height: 5.2rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--brown);
+      color: var(--paper);
+      transition: transform .35s cubic-bezier(.2,1.7,.45,1);
+    }
+    .chat:hover { transform: scale(1.09); }
+    .chat-icon::before { inset: 10% 3% 22%; border: 1.5px solid; border-radius: 26%; }
+    .chat-icon::after {
+      width: .42rem;
+      height: .42rem;
+      left: 23%;
+      bottom: 13%;
+      border: solid currentColor;
+      border-width: 0 0 1.5px 1.5px;
+      background: var(--brown);
+      transform: skewY(-35deg);
+    }
+    .accent-dot {
+      position: absolute;
+      top: 18%;
+      right: 18%;
+      width: .63rem;
+      height: .63rem;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: background-color .35s ease;
+    }
+    .media-action {
+      position: absolute;
+      left: var(--media-x);
+      top: 1.25rem;
+      transform: translateX(-50%);
+      padding: .4rem .85rem;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      background: var(--paper);
+      font-size: max(.8rem, 12px);
+    }
+    dialog {
+      width: min(max(36rem, 440px), calc(100% - 2rem));
+      max-height: calc(100dvh - 2rem);
+      padding: max(1.65rem, 20px);
+      border: 0;
+      border-radius: 1rem;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 1rem 4rem #3b241233;
+      font-size: max(1rem, 14px);
+    }
+    dialog::backdrop { background: #3b241240; }
+    dialog h2 { margin: 0 2rem .4em 0; font: 500 2em/1 "Cormorant Garamond", Georgia, serif; }
+    dialog p { color: var(--muted); margin: 0; }
+    .close { position: absolute; right: .75rem; top: .75rem; font-size: 1.5em; }
+    .dialog-options { display: grid; gap: .75em; }
+    .dialog-options:not(:empty) { margin-top: 1em; }
+    .panel-row {
+      display: grid;
+      grid-template-columns: 3.3em minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .7em;
+      padding: .65em 0;
+      border-bottom: 1px solid #5a32142b;
+    }
+    .panel-row strong, .panel-row small { display: block; }
+    .panel-row small { color: var(--muted); }
+    .honey-swatch {
+      width: 3.3em;
+      height: 3.3em;
+      border-radius: .7em;
+      background: linear-gradient(145deg, var(--swatch-light), var(--swatch-dark));
+      box-shadow: inset 0 0 0 1px #3b241225;
+    }
+    .panel-button {
+      width: fit-content;
+      min-height: 36px;
+      padding: .35em .75em;
+      border: 1px solid var(--brown);
+      border-radius: 999px;
+      background: transparent;
+      text-align: center;
+    }
+    .panel-button:hover, .panel-primary { background: var(--brown); color: var(--paper); }
+    .panel-primary:hover { background: var(--ink); }
+    .panel-button:disabled { opacity: .45; cursor: default; }
+    .quantity { display: flex; align-items: center; justify-content: flex-end; gap: .35em; }
+    .quantity .panel-button { min-width: 27px; min-height: 32px; padding: 0 .25em; }
+    .text-button { padding: 0; border: 0; background: transparent; text-decoration: underline; text-underline-offset: .18em; }
+    .bag-summary { display: flex; align-items: center; justify-content: space-between; gap: .75em; }
+    .panel-section { margin: 0; }
+    .panel-section h3 { margin: 0 0 .2em; font-size: 1em; }
+    .panel-actions { display: flex; flex-wrap: wrap; gap: .5em; }
+    #variety-search { width: 100%; margin-top: .75em; border: 1px solid var(--muted); border-radius: .35em; padding: .4em .65em; background: transparent; color: inherit; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-aspect-ratio: 11/10) {
+      :root {
+        font-size: clamp(10px, min(3.3vw, 1.75dvh), 16px);
+        --media-x: 50%;
+        --media-y: max(28.125vw, 30dvh);
+        --media-width: max(100vw, 106.6667dvh);
+      }
+      .hero { display: flex; flex-direction: column; }
+      .header { min-height: 6rem; padding: 0 2.6rem; }
+      .nav { display: none; }
+      .menu-toggle { display: grid; }
+      .nav[data-expanded] {
+        position: absolute;
+        z-index: 2;
+        top: 5.4rem;
+        right: 2.6rem;
+        min-width: 14rem;
+        display: grid;
+        justify-items: start;
+        gap: .35em;
+        padding: .75em 1.15em;
+        border: 1px solid #5a321425;
+        border-radius: .65rem;
+        background: var(--paper);
+        box-shadow: 0 .65rem 1.6rem #3b24121c;
+        font-size: max(1.22rem, 14px);
+      }
+      .nav a { min-height: 32px; }
+      .tools { gap: 1.25rem; }
+      .copy {
+        position: relative;
+        inset: auto;
+        width: auto;
+        max-width: 34rem;
+        transform: none;
+        margin: auto 2.6rem 0;
+        padding-top: max(0px, calc(43dvh - 6rem));
+      }
+      h1 { font-size: 7.6rem; }
+      .title-clip { margin-top: .45rem; margin-bottom: .55rem; }
+      .copy .description { margin-top: .5rem; }
+      .shop-button { margin-top: 1.15rem; }
+      .footer { position: relative; inset: auto; height: 4.8rem; margin: 0 2.6rem; }
+      .chat { width: 4.2rem; height: 4.2rem; bottom: 1.35rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="hero" id="home">
+    <div class="media" aria-hidden="true">
+      <video id="pour-video" muted playsinline preload="auto" crossorigin="anonymous"></video>
+      <canvas id="pour-canvas"></canvas>
+    </div>
+
+    <header class="header">
+      <a href="#home" class="logo" aria-label="Meli home">Meli</a>
+      <div class="header-right">
+        <nav class="nav" id="main-nav" aria-label="Main navigation">
+          <a href="#home" aria-current="page">Home</a>
+          <a href="#our-hives" data-panel="our-hives">Our Hives</a>
+          <a href="#shop" data-panel="shop">Shop</a>
+          <a href="#recipes" data-panel="recipes">Recipes</a>
+          <a href="#about" data-panel="about">About</a>
+        </nav>
+        <div class="tools">
+          <button type="button" class="icon-button" data-panel="search" aria-label="Search"><span class="icon search-icon" aria-hidden="true"></span></button>
+          <button type="button" class="icon-button" data-panel="bag" aria-label="Shopping bag, empty">
+            <span class="icon bag-icon" aria-hidden="true"></span><span class="bag-count" aria-hidden="true" hidden>0</span>
+          </button>
+          <button type="button" class="icon-button menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">
+            <span class="icon menu-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="copy" aria-labelledby="title">
+      <p class="eyebrow"><span class="clip"><span class="swap">RAW WILDFLOWER</span></span></p>
+      <div class="title-clip clip"><h1 id="title">Honey</h1></div>
+      <p class="subtitle"><span class="clip"><span class="swap">SLOW BY NATURE</span></span></p>
+      <p class="description"><span class="clip"><span class="swap">Pure, raw honey, harvested from wildflowers in untouched landscapes. Rich in flavor, full of nature's goodness, and crafted the slow, natural way.</span></span></p>
+      <a class="shop-button" href="#shop" data-panel="shop">Shop now</a>
+      <span class="visually-hidden" id="variety-status" role="status"></span>
+    </section>
+
+    <footer class="footer">
+      <div class="pagination" role="group" aria-label="Honey varieties">
+        <button type="button" class="dash" aria-label="Wildflower" aria-pressed="true"></button>
+        <button type="button" class="dash" aria-label="Acacia" aria-pressed="false"></button>
+        <button type="button" class="dash" aria-label="Buckwheat" aria-pressed="false"></button>
+      </div>
+      <button type="button" class="chat" data-panel="chat" aria-label="Chat with Meli">
+        <span class="icon chat-icon" aria-hidden="true"></span><span class="accent-dot" aria-hidden="true"></span>
+      </button>
+    </footer>
+    <button type="button" class="media-action" hidden>Play the honey pour</button>
+  </main>
+
+  <dialog aria-labelledby="panel-title">
+    <form method="dialog">
+      <button type="submit" class="icon-button close" aria-label="Close">×</button>
+    </form>
+    <h2 id="panel-title" tabindex="-1"></h2>
+    <p id="panel-copy"></p>
+    <input id="variety-search" type="search" placeholder="Search honey varieties" aria-label="Search honey varieties" hidden>
+    <div class="dialog-options" id="panel-options"></div>
+    <p class="visually-hidden" id="panel-status" role="status"></p>
+  </dialog>
+
+  <script>
+    const mediaUrl = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261207_063151_ca6033b8-8ca9-453f-af87-b8cfc22aab3a.mp4';
+    const root = document.documentElement;
+    const hero = document.querySelector('.hero');
+    const media = document.querySelector('.media');
+    const video = document.querySelector('#pour-video');
+    const canvas = document.querySelector('#pour-canvas');
+    const playButton = document.querySelector('.media-action');
+    const portrait = matchMedia('(max-aspect-ratio: 11/10)');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const varieties = [
+      {
+        name: 'Wildflower', price: 449, swatch: ['#ffd47b', '#b76113'],
+        gamma: 1, multiply: [1, 1, 1], desaturation: 0, tintStrength: 1, accent: '#E89A1C',
+        copy: ['RAW WILDFLOWER', 'SLOW BY NATURE', "Pure, raw honey, harvested from wildflowers in untouched landscapes. Rich in flavor, full of nature's goodness, and crafted the slow, natural way."]
+      },
+      {
+        name: 'Acacia', price: 549, swatch: ['#fff1bb', '#e3af3a'],
+        gamma: .62, multiply: [1.10, 1.16, 1.32], desaturation: .12, tintStrength: 1.8, accent: '#F0CD64',
+        copy: ['RAW ACACIA', 'LIGHT AS MORNING', 'Pale, delicate and slow to crystallise. Gathered from acacia blossom in early spring, with a clean floral sweetness that melts into tea and fruit.']
+      },
+      {
+        name: 'Buckwheat', price: 499, swatch: ['#a85a25', '#3c180a'],
+        gamma: 1.5, multiply: [.62, .40, .30], desaturation: 0, tintStrength: 1, accent: '#703610',
+        copy: ['RAW BUCKWHEAT', 'DEEP AND MALTY', 'Dark, bold and almost savoury. Late-summer buckwheat honey with notes of molasses and toasted grain, made for warm bread, cheese and dark rye.']
+      }
+    ];
+    let selected = 0;
+    let displayed = 0;
+    let swapping = false;
+    let requestDraw = () => {};
+    const dashes = [...document.querySelectorAll('.dash')];
+    const copyLines = [...document.querySelectorAll('.swap')];
+    const varietyStatus = document.querySelector('#variety-status');
+
+    async function slideCopy(from, to, easing) {
+      if (reducedMotion.matches) return;
+      await Promise.all(copyLines.map((line, index) => line.animate(
+        [{ transform: 'translateY(' + from + '%)' }, { transform: 'translateY(' + to + '%)' }],
+        { duration: 500, delay: 70 * index, easing, fill: 'both' }
+      ).finished));
+    }
+
+    function cancelCopyAnimations() {
+      copyLines.forEach(line => line.getAnimations().forEach(animation => animation.cancel()));
+    }
+
+    async function updateCopy() {
+      if (swapping) return;
+      swapping = true;
+      while (displayed !== selected) {
+        await slideCopy(0, -105, 'cubic-bezier(.55,0,.8,.45)');
+        displayed = selected;
+        copyLines.forEach((line, index) => { line.textContent = varieties[displayed].copy[index]; });
+        cancelCopyAnimations();
+        await slideCopy(105, 0, 'cubic-bezier(.2,.65,.25,1)');
+        cancelCopyAnimations();
+      }
+      swapping = false;
+    }
+
+    function selectVariety(index) {
+      if (index === selected) return;
+      selected = index;
+      dashes.forEach((dash, position) => dash.setAttribute('aria-pressed', String(position === selected)));
+      root.style.setProperty('--accent', varieties[selected].accent);
+      varietyStatus.textContent = varieties[selected].name + ' selected';
+      requestDraw();
+      updateCopy();
+    }
+
+    dashes.forEach((dash, index) => dash.addEventListener('click', () => selectVariety(index)));
+    const panel = document.querySelector('dialog');
+    const panelTitle = document.querySelector('#panel-title');
+    const panelCopy = document.querySelector('#panel-copy');
+    const panelOptions = document.querySelector('#panel-options');
+    const panelStatus = document.querySelector('#panel-status');
+    const search = document.querySelector('#variety-search');
+    const nav = document.querySelector('#main-nav');
+    const menu = document.querySelector('.menu-toggle');
+    const bagButton = document.querySelector('[data-panel="bag"]');
+    const bagCount = bagButton.querySelector('.bag-count');
+    const cartKey = 'meli-cart-v1';
+    const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+    const quantityLimit = 99;
+    let cart = readCart();
+    let activePanel = '';
+    let panelOpener;
+    const panels = {
+      'our-hives': ['Our Hives', 'Explore the blossoms behind each honey.'],
+      shop: ['Shop honey', 'Choose a jar of raw honey.'],
+      recipes: ['Recipes', 'Three simple ways to use Meli honey.'],
+      about: ['About Meli', 'Meli is a raw honey brand built around the flavor of three distinct harvests.'],
+      search: ['Search honey', 'Find a jar by variety or tasting note.'],
+      bag: ['Shopping bag', 'Your bag is empty.'],
+      checkout: ['Review your order', 'This is a demo checkout. No payment will be collected.'],
+      confirmation: ['Demo order complete', 'Your bag is now empty.'],
+      chat: ['Meli guide', 'Pick a question about our honey.']
+    };
+
+    function readCart() {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(cartKey)); } catch {}
+      return varieties.map((_, index) => {
+        const value = saved?.[index];
+        return Number.isInteger(value) ? Math.max(0, Math.min(quantityLimit, value)) : 0;
+      });
+    }
+
+    function cartTotal() {
+      return cart.reduce((total, quantity, index) => total + quantity * varieties[index].price, 0);
+    }
+
+    function updateBadge() {
+      const count = cart.reduce((total, quantity) => total + quantity, 0);
+      bagCount.hidden = count === 0;
+      bagCount.textContent = count;
+      bagButton.setAttribute('aria-label', count
+        ? 'Shopping bag, ' + count + (count === 1 ? ' jar' : ' jars')
+        : 'Shopping bag, empty');
+    }
+
+    function saveCart() {
+      try { localStorage.setItem(cartKey, JSON.stringify(cart)); } catch {}
+      updateBadge();
+    }
+
+    function makeElement(tag, className, label) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (label !== undefined) element.textContent = label;
+      return element;
+    }
+
+    function makeButton(label, action, className = 'panel-button') {
+      const button = makeElement('button', className, label);
+      button.type = 'button';
+      button.addEventListener('click', action);
+      return button;
+    }
+
+    function appendActions(...buttons) {
+      const actions = makeElement('div', 'panel-actions');
+      actions.append(...buttons);
+      panelOptions.append(actions);
+    }
+
+    function appendSection(title, copy) {
+      const section = makeElement('section', 'panel-section');
+      section.append(makeElement('h3', '', title), makeElement('p', '', copy));
+      panelOptions.append(section);
+    }
+
+    function makeProductRow(index, detail, controls) {
+      const variety = varieties[index];
+      const row = makeElement('div', 'panel-row');
+      const swatch = makeElement('span', 'honey-swatch');
+      swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.setProperty('--swatch-light', variety.swatch[0]);
+      swatch.style.setProperty('--swatch-dark', variety.swatch[1]);
+      const title = makeElement('div');
+      title.append(makeElement('strong', '', variety.name), makeElement('small', '', detail));
+      row.append(swatch, title, controls);
+      return row;
+    }
+
+    function showProducts(query = '') {
+      const filter = query.trim().toLowerCase();
+      panelOptions.replaceChildren();
+      varieties.forEach((variety, index) => {
+        if (![variety.name, ...variety.copy].join(' ').toLowerCase().includes(filter)) return;
+        const add = makeButton('Add to bag', () => {
+          if (cart[index] >= quantityLimit) {
+            panelStatus.textContent = 'The limit is ' + quantityLimit + ' jars per variety.';
+            return;
+          }
+          cart[index] += 1;
+          saveCart();
+          panelStatus.textContent = variety.name + ' added. ' + cart[index] + ' in the bag.';
+          add.textContent = 'Add another';
+          viewBag.classList.add('panel-primary');
+        });
+        add.setAttribute('aria-label', 'Add ' + variety.name + ' to bag');
+        panelOptions.append(makeProductRow(index, money.format(variety.price) + ' per jar', add));
+      });
+      if (!panelOptions.childElementCount) panelOptions.append(makeElement('p', '', 'No matching varieties.'));
+      const viewBag = makeButton('View bag', () => openPanel('bag'));
+      appendActions(viewBag);
+    }
+
+    function changeQuantity(index, quantity, controlId) {
+      cart[index] = Math.max(0, Math.min(quantityLimit, quantity));
+      saveCart();
+      renderBag();
+      panelStatus.textContent = varieties[index].name + (cart[index] ? ', ' + cart[index] + ' in bag.' : ' removed from bag.');
+      const control = document.getElementById(controlId);
+      (control && !control.disabled ? control : panelOptions.querySelector('button'))?.focus();
+    }
+
+    function renderBag(review = false) {
+      panelOptions.replaceChildren();
+      if (!cartTotal()) {
+        panelCopy.textContent = panels.bag[1];
+        appendActions(makeButton('Shop honey', () => openPanel('shop'), 'panel-button panel-primary'));
+        return;
+      }
+      panelCopy.textContent = review ? panels.checkout[1] : '';
+      cart.forEach((quantity, index) => {
+        if (!quantity) return;
+        const name = varieties[index].name;
+        const controls = makeElement('div', 'quantity');
+        const price = money.format(varieties[index].price);
+        if (review) {
+          controls.append(makeElement('strong', '', money.format(quantity * varieties[index].price)));
+        } else {
+          const decrease = makeButton('−', () => changeQuantity(index, quantity - 1, decrease.id));
+          const increase = makeButton('+', () => changeQuantity(index, quantity + 1, increase.id));
+          decrease.id = 'decrease-' + index;
+          increase.id = 'increase-' + index;
+          decrease.setAttribute('aria-label', 'Decrease ' + name + ' quantity');
+          increase.setAttribute('aria-label', 'Increase ' + name + ' quantity');
+          increase.disabled = quantity >= quantityLimit;
+          controls.append(decrease, makeElement('span', '', quantity), increase);
+        }
+        const row = makeProductRow(index, review ? quantity + ' × ' + price : price + ' per jar', controls);
+        if (!review) {
+          const remove = makeButton('Remove', () => changeQuantity(index, 0, ''), 'text-button');
+          remove.setAttribute('aria-label', 'Remove ' + name);
+          row.children[1].append(remove);
+        }
+        panelOptions.append(row);
+      });
+      const summary = makeElement('div', 'bag-summary');
+      summary.append(makeElement('span', '', 'Subtotal'), makeElement('strong', '', money.format(cartTotal())));
+      panelOptions.append(summary);
+      if (review) {
+        appendActions(makeButton('Place demo order', () => {
+          if (!cartTotal()) return;
+          cart = cart.map(() => 0);
+          saveCart();
+          openPanel('confirmation');
+        }, 'panel-button panel-primary'), makeButton('Back to bag', () => openPanel('bag')));
+      } else {
+        appendActions(makeButton('Checkout', () => openPanel('checkout'), 'panel-button panel-primary'),
+          makeButton('Continue shopping', () => openPanel('shop')));
+      }
+    }
+
+    function showGuide() {
+      const questions = [
+        ['Which honey is the lightest?', 'Acacia is pale and delicate, with a clean floral sweetness.'],
+        ['Which honey has the boldest flavor?', 'Buckwheat is dark and malty, with notes of molasses and toasted grain.'],
+        ['How can I pair each variety?', 'Wildflower works with yogurt; Acacia goes well with fruit or tea; Buckwheat suits rye and cheese.']
+      ];
+      const answer = makeElement('p');
+      answer.setAttribute('role', 'status');
+      appendActions(...questions.map(([question, reply]) => makeButton(question, () => { answer.textContent = reply; })));
+      panelOptions.append(answer);
+    }
+
+    function openPanel(key, opener) {
+      const [title, detail] = panels[key];
+      activePanel = key;
+      panelTitle.textContent = title;
+      panelCopy.textContent = detail;
+      panelStatus.textContent = '';
+      search.hidden = key !== 'search';
+      search.value = '';
+      panelOptions.replaceChildren();
+      switch (key) {
+        case 'shop':
+        case 'search':
+          showProducts();
+          break;
+        case 'bag':
+        case 'checkout':
+          renderBag(key === 'checkout');
+          break;
+        case 'our-hives':
+          varieties.forEach((variety, index) => {
+            appendSection(variety.name, variety.copy[2]);
+            panelOptions.append(makeButton('Preview ' + variety.name, () => {
+              selectVariety(index);
+              panel.close();
+            }));
+          });
+          break;
+        case 'recipes':
+          appendSection('Wildflower yogurt bowl', 'Spoon Wildflower over plain yogurt, berries, and toasted oats.');
+          appendSection('Acacia tea', 'Stir Acacia into warm tea and finish with a squeeze of lemon.');
+          appendSection('Buckwheat rye toast', 'Top warm rye with sharp cheese and a drizzle of Buckwheat.');
+          break;
+        case 'about':
+        case 'confirmation':
+          appendActions(makeButton('Explore the shop', () => openPanel('shop')));
+          break;
+        case 'chat':
+          showGuide();
+          break;
+      }
+      if (!panel.open) {
+        panelOpener = opener;
+        panel.showModal();
+      }
+      (key === 'search' ? search : panelTitle).focus();
+    }
+
+    function setMenu(open) {
+      menu.setAttribute('aria-expanded', String(open));
+      nav.toggleAttribute('data-expanded', open);
+    }
+
+    menu.addEventListener('click', () => {
+      const open = !nav.hasAttribute('data-expanded');
+      setMenu(open);
+      if (open) nav.querySelector('a').focus();
+    });
+    portrait.addEventListener('change', () => setMenu(false));
+    nav.addEventListener('click', event => {
+      if (event.target.closest('[href="#home"]')) {
+        if (nav.hasAttribute('data-expanded')) menu.focus();
+        setMenu(false);
+      }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!nav.contains(event.target) && !menu.contains(event.target)) setMenu(false);
+    });
+    document.querySelectorAll('[data-panel]').forEach(control => control.addEventListener('click', event => {
+      event.preventDefault();
+      const opener = portrait.matches && nav.contains(control) ? menu : control;
+      setMenu(false);
+      openPanel(control.dataset.panel, opener);
+    }));
+    panel.addEventListener('close', () => {
+      activePanel = '';
+      panelOpener?.focus();
+    });
+    search.addEventListener('input', () => showProducts(search.value));
+    window.addEventListener('storage', event => {
+      if (event.key !== cartKey && event.key !== null) return;
+      cart = readCart();
+      updateBadge();
+      if (activePanel === 'bag' || activePanel === 'checkout') renderBag(activePanel === 'checkout');
+    });
+    updateBadge();
+
+    document.addEventListener('keydown', event => {
+      if (panel.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === 'Escape' && nav.hasAttribute('data-expanded')) {
+        setMenu(false);
+        menu.focus();
+        return;
+      }
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const index = (selected + direction + varieties.length) % varieties.length;
+      selectVariety(index);
+      if (dashes.includes(document.activeElement)) dashes[index].focus();
+    });
+
+    function compileShader(gl, type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(shader));
+      }
+      return shader;
+    }
+
+    function createRenderer() {
+      const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
+      if (!gl) throw new Error('WebGL is unavailable');
+      const vertex = compileShader(gl, gl.VERTEX_SHADER, `
+        attribute vec2 position;
+        void main() { gl_Position = vec4(position, 0.0, 1.0); }
+      `);
+      const fragment = compileShader(gl, gl.FRAGMENT_SHADER, `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+        #else
+        precision mediump float;
+        #endif
+        uniform sampler2D frame;
+        uniform vec2 viewport;
+        uniform vec4 videoRect;
+        uniform vec3 background;
+        uniform vec3 multiplier;
+        uniform float gamma;
+        uniform float desaturation;
+        uniform float tintStrength;
+        uniform bool sampleBackground;
+        void main() {
+          if (sampleBackground) {
+            gl_FragColor = texture2D(frame, vec2(0.93, 0.30));
+            return;
+          }
+          vec2 position = vec2(gl_FragCoord.x, viewport.y - gl_FragCoord.y) / viewport;
+          vec2 uv = (position - videoRect.xy) / videoRect.zw;
+          vec3 source = texture2D(frame, clamp(uv, 0.0, 1.0)).rgb;
+          float brightest = max(source.r, max(source.g, source.b));
+          float darkest = min(source.r, min(source.g, source.b));
+          float saturation = (brightest - darkest) / max(brightest, 0.0001);
+          float mask = smoothstep(0.20, 0.52, saturation) * smoothstep(0.0, 0.12, source.r - source.b);
+          mask *= 1.0 + (tintStrength - 1.0) * (1.0 - mask);
+          vec3 tinted = pow(source, vec3(gamma)) * multiplier;
+          float luminance = dot(tinted, vec3(0.2126, 0.7152, 0.0722));
+          tinted = mix(tinted, vec3(luminance), desaturation);
+          vec3 color = mix(source, tinted, mask);
+          gl_FragColor = vec4(mix(color, background, smoothstep(1.0, 1.22, uv.y)), 1.0);
+        }
+      `);
+      const program = gl.createProgram();
+      gl.attachShader(program, vertex);
+      gl.attachShader(program, fragment);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      gl.deleteShader(vertex);
+      gl.deleteShader(fragment);
+
+      const geometry = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, geometry);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const position = gl.getAttribLocation(program, 'position');
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+      const uniforms = Object.fromEntries(
+        ['viewport', 'videoRect', 'background', 'multiplier', 'gamma', 'desaturation', 'tintStrength', 'sampleBackground']
+          .map(name => [name, gl.getUniformLocation(program, name)])
+      );
+      const tint = [1, 1, 1, 1, 0, 1];
+      const supportsVideoFrames = typeof video.requestVideoFrameCallback === 'function';
+      let framePending = true;
+      let hasFrame = false;
+      let frameRequest = 0;
+      let videoRequest = 0;
+      let time = 0;
+      let uploadedTime = -1;
+      let stopped = false;
+
+      function schedule() {
+        if (!stopped && !frameRequest) frameRequest = requestAnimationFrame(draw);
+      }
+
+      function watchVideo() {
+        if (supportsVideoFrames && !stopped && !videoRequest && !video.paused && !video.ended) {
+          videoRequest = video.requestVideoFrameCallback(() => {
+            videoRequest = 0;
+            framePending = true;
+            schedule();
+            watchVideo();
+          });
+        }
+      }
+
+      function draw(now) {
+        frameRequest = 0;
+        if (stopped) return;
+        const width = media.clientWidth;
+        const height = media.clientHeight;
+        if (!width || !height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const pixelsWide = Math.round(width * dpr);
+        const pixelsHigh = Math.round(height * dpr);
+        if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+        if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+
+        const delta = time ? Math.min((now - time) / 1000, .05) : 1 / 60;
+        time = now;
+        const variety = varieties[selected];
+        const target = [variety.gamma, ...variety.multiply, variety.desaturation, variety.tintStrength];
+        const ease = 1 - Math.exp(-3.2 * delta);
+        let easing = false;
+        tint.forEach((value, index) => {
+          const distance = target[index] - value;
+          tint[index] = Math.abs(distance) < .001 ? target[index] : value + distance * ease;
+          easing ||= tint[index] !== target[index];
+        });
+
+        const shouldUpload = framePending || (!supportsVideoFrames && uploadedTime !== video.currentTime);
+        if (shouldUpload && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          framePending = false;
+          uploadedTime = video.currentTime;
+          try {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+            if (!hasFrame && gl.getError() !== gl.NO_ERROR) throw new Error('Video texture upload failed');
+          } catch {
+            useNativeVideo();
+            return;
+          }
+          if (!hasFrame) {
+            gl.viewport(0, 0, 1, 1);
+            gl.uniform1i(uniforms.sampleBackground, 1);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            const pixel = new Uint8Array(4);
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+            gl.uniform3f(uniforms.background, pixel[0] / 255, pixel[1] / 255, pixel[2] / 255);
+            gl.uniform1i(uniforms.sampleBackground, 0);
+            root.style.setProperty('--cream', 'rgb(' + pixel.slice(0, 3).join(', ') + ')');
+            canvas.hidden = false;
+            hasFrame = true;
+          }
+        }
+
+        if (hasFrame) {
+          const aspect = video.videoWidth / video.videoHeight;
+          const videoWidth = portrait.matches ? Math.max(width, .6 * height * aspect) : Math.min(width, 1.12 * height * aspect);
+          const videoHeight = videoWidth / aspect;
+          const left = width * (portrait.matches ? .5 : .275) - videoWidth / 2;
+          const top = portrait.matches ? 0 : (height - videoHeight) / 2;
+          gl.viewport(0, 0, pixelsWide, pixelsHigh);
+          gl.uniform2f(uniforms.viewport, pixelsWide, pixelsHigh);
+          gl.uniform4f(uniforms.videoRect, left / width, top / height, videoWidth / width, videoHeight / height);
+          gl.uniform1f(uniforms.gamma, tint[0]);
+          gl.uniform3f(uniforms.multiplier, tint[1], tint[2], tint[3]);
+          gl.uniform1f(uniforms.desaturation, tint[4]);
+          gl.uniform1f(uniforms.tintStrength, tint[5]);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        if (easing || (!supportsVideoFrames && !video.paused && !video.ended)) schedule();
+      }
+
+      return {
+        schedule,
+        frame() { framePending = true; schedule(); watchVideo(); },
+        stop() {
+          stopped = true;
+          cancelAnimationFrame(frameRequest);
+          if (videoRequest) video.cancelVideoFrameCallback(videoRequest);
+        }
+      };
+    }
+
+    let renderer;
+    canvas.hidden = true;
+    function useNativeVideo() {
+      renderer?.stop();
+      renderer = undefined;
+      canvas.hidden = true;
+      hero.classList.add('video-fallback');
+      requestDraw = () => {};
+    }
+
+    try {
+      renderer = createRenderer();
+      requestDraw = renderer.schedule;
+    } catch {
+      useNativeVideo();
+    }
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      useNativeVideo();
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      if (video.crossOrigin === null) return;
+      try {
+        renderer = createRenderer();
+        requestDraw = renderer.schedule;
+        hero.classList.remove('video-fallback');
+        renderer.frame();
+      } catch {
+        useNativeVideo();
+      }
+    });
+    new ResizeObserver(() => requestDraw()).observe(media);
+    ['loadeddata', 'playing', 'seeked', 'ended'].forEach(event => {
+      video.addEventListener(event, () => renderer?.frame());
+    });
+
+    let autoplayAttempted = false;
+    async function playPour() {
+      try {
+        video.muted = true;
+        await video.play();
+        playButton.hidden = true;
+      } catch (error) {
+        if (error.name === 'NotAllowedError') playButton.hidden = false;
+      }
+    }
+
+    video.addEventListener('canplaythrough', () => {
+      if (autoplayAttempted) return;
+      autoplayAttempted = true;
+      playPour();
+    });
+    playButton.addEventListener('click', playPour);
+
+    const sourceCandidates = [
+      { url: mediaUrl, anonymous: true },
+      ...(location.protocol.startsWith('http') ? [{ url: '/media/honey-pour.mp4', anonymous: true }] : []),
+      { url: mediaUrl, anonymous: false }
+    ];
+    let sourceIndex = 0;
+    function loadSource() {
+      const source = sourceCandidates[sourceIndex];
+      if (source.anonymous) {
+        video.crossOrigin = 'anonymous';
+      } else {
+        useNativeVideo();
+        video.removeAttribute('crossorigin');
+      }
+      autoplayAttempted = false;
+      video.src = source.url;
+    }
+    video.addEventListener('error', () => {
+      sourceIndex += 1;
+      if (sourceIndex < sourceCandidates.length) loadSource();
+      else playButton.hidden = true;
+    });
+    loadSource();
+  </script>
+</body>
+</html>
